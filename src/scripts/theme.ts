@@ -1,41 +1,31 @@
-
-const initTheme = () => {
-  const theme = (() => {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-      return localStorage.getItem('theme');
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  })();
-
-  if (theme === 'light') {
-    document.documentElement.classList.remove('dark');
-  } else {
-    document.documentElement.classList.add('dark');
-  }
-
-  window.localStorage.setItem('theme', theme);
-};
-
-const handleToggleClick = () => {
-  const element = document.documentElement;
-  element.classList.toggle('dark');
-
-  const isDark = element.classList.contains('dark');
-  localStorage.setItem('theme', isDark ? 'dark' : 'light');
-};
-
-// Initialize theme on page load
-initTheme();
-
-// Re-run initialization when document is shown again (view transitions)
-document.addEventListener('astro:after-swap', initTheme);
-
-// Setup click listener
-document.addEventListener('astro:page-load', () => {
+const button = document.getElementById("themeToggle");
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+function updateButton() {
+  const dark = document.documentElement.classList.contains("dark");
+  button?.setAttribute("aria-pressed", String(dark));
+  button?.setAttribute(
+    "aria-label",
+    `Switch to ${dark ? "light" : "dark"} theme`,
+  );
   document
-    .getElementById('themeToggle')
-    ?.addEventListener('click', handleToggleClick);
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", dark ? "#111827" : "#f5f7fb");
+}
+button?.addEventListener("click", () => {
+  const dark = document.documentElement.classList.toggle("dark");
+  try {
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  } catch {}
+  updateButton();
 });
+systemTheme.addEventListener("change", (event) => {
+  let preference;
+  try {
+    preference = localStorage.getItem("theme");
+  } catch {}
+  if (preference !== "light" && preference !== "dark") {
+    document.documentElement.classList.toggle("dark", event.matches);
+    updateButton();
+  }
+});
+updateButton();

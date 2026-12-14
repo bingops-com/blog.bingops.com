@@ -1,44 +1,38 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import { filterPublishedPosts, sortPostsByDate } from '../utils/posts';
-import PostDate from '../components/PostDate.astro';
-
-const posts = await getCollection('blog');
-const publishedPosts = filterPublishedPosts(posts);
-const sortedPosts = sortPostsByDate(publishedPosts);
-
-// Group posts by year
-const postsByYear = sortedPosts.reduce((acc, post) => {
-  const year = post.data.date.getFullYear();
-  if (!acc[year]) {
-    acc[year] = [];
-  }
-  acc[year].push(post);
-  return acc;
-}, {} as Record<number, typeof sortedPosts>);
-
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import { filterPublishedPosts, sortPostsByDate } from "../utils/posts";
+import PostDate from "../components/PostDate.astro";
+const posts = sortPostsByDate(
+  filterPublishedPosts(await getCollection("blog")),
+);
+const postsByYear = posts.reduce(
+  (acc, post) => {
+    const year = post.data.date.getFullYear();
+    (acc[year] ||= []).push(post);
+    return acc;
+  },
+  {} as Record<number, typeof posts>,
+);
 const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 ---
 
-<BaseLayout title="Archive">
-  <h1 class="text-4xl font-bold mb-8 text-gray-900 dark:text-white">Archive</h1>
-  
-  {years.map(year => (
-    <section class="mb-12">
-      <h2 class="text-2xl font-bold mb-4 text-gray-800 dark:text-gray-100">{year}</h2>
-      <ul class="space-y-4">
-        {postsByYear[year].map(post => (
-          <li class="flex items-baseline gap-4">
-            <span class="text-sm whitespace-nowrap">
-              <PostDate date={post.data.date} />
-            </span>
-            <a 
-              href={`/blog/${post.slug}/`}
-              class="text-gray-900 dark:text-gray-100 hover:text-primary-600 dark:hover:text-primary-400"
-            >
-              {post.data.title}
-            </a>
+<BaseLayout
+  title="Archive"
+  description="The complete BingOps notebook, organised by year."
+>
+  <header class="page-heading">
+    <h1>The notebook, over time.</h1>
+    <p>Every article, from the latest experiment to the first field note.</p>
+  </header>
+  {years.map((year) => (
+    <section class="archive-year" aria-labelledby={`year-${year}`}>
+      <h2 id={`year-${year}`}>{year}</h2>
+      <ul>
+        {postsByYear[year].map((post) => (
+          <li>
+            <PostDate date={post.data.date} />
+            <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
           </li>
         ))}
       </ul>

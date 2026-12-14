@@ -4,25 +4,26 @@ interface Props {
   totalPages: number;
   baseUrl: string;
 }
-
 const { currentPage, totalPages, baseUrl } = Astro.props;
 ---
 
-<nav class="flex justify-center gap-4 mt-12">
-  {currentPage > 1 && (
-    <a
-      href={`${baseUrl}${currentPage - 1}/`}
-      class="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
-    >
-      Previous
-    </a>
-  )}
-  {currentPage < totalPages && (
-    <a
-      href={`${baseUrl}${currentPage + 1}/`}
-      class="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded hover:bg-gray-200 dark:hover:bg-gray-700"
-    >
-      Next
-    </a>
-  )}
-</nav>
+{totalPages > 1 && (
+  <nav class="pagination" aria-label="Article pages">
+    {currentPage > 1 && (
+      <a
+        rel="prev"
+        href={currentPage === 2 ? baseUrl : `${baseUrl}${currentPage - 1}/`}
+      >
+        Previous
+      </a>
+    )}
+    <span>
+      Page {currentPage} of {totalPages}
+    </span>
+    {currentPage < totalPages && (
+      <a rel="next" href={`${baseUrl}${currentPage + 1}/`}>
+        Next
+      </a>
+    )}
+  </nav>
+)}

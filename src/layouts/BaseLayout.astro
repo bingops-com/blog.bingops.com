@@ -1,16 +1,17 @@
 ---
-import Header from '../components/Header.astro'
-import Footer from '../components/Footer.astro'
-import { ClientRouter, slide } from 'astro:transitions'
-import { GoogleAnalytics } from 'astro-google-analytics'
-import { siteConfig } from '../config'
-
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { GoogleAnalytics } from "astro-google-analytics";
+import { siteConfig } from "../config";
+import "../styles/global.css";
 interface Props {
-  title: string
-  description?: string
+  title: string;
+  description?: string;
 }
-
-const { title, description = 'A minimal blog focused on excellent reading experience' } = Astro.props
+const { title, description = siteConfig.description } = Astro.props;
+const pageTitle =
+  title === siteConfig.title ? title : `${title} | ${siteConfig.title}`;
+const canonical = new URL(Astro.url.pathname, siteConfig.site);
 ---
 
 <!doctype html>
@@ -19,19 +20,55 @@ const { title, description = 'A minimal blog focused on excellent reading experi
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <title>{pageTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {siteConfig.googleAnalysis && <GoogleAnalytics id={siteConfig.googleAnalysis} />}
-    <ClientRouter />
+    <link
+      rel="preload"
+      href="/fonts/onest-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {siteConfig.social.rss && (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={siteConfig.title}
+        href="/rss.xml"
+      />
+    )}
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        const dark =
+          theme === "dark" ||
+          (theme !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
+    {siteConfig.googleAnalysis && (
+      <GoogleAnalytics id={siteConfig.googleAnalysis} />
+    )}
   </head>
-  <body class="min-h-screen bg-white dark:bg-gray-900">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <Header transition:persist />
-      <main class="py-12" transition:animate={slide({ duration: '.3s' })}>
-        <slot />
-      </main>
-      <Footer transition:persist />
-    </div>
+  <body>
+    <a class="skip-link" href="#main-content">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main-content" class="site-main shell" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>

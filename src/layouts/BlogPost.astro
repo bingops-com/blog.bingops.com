@@ -1,43 +1,82 @@
 ---
-import BaseLayout from './BaseLayout.astro'
-import PostDate from '../components/PostDate.astro'
-import PostTags from '../components/PostTags.astro'
-import type { CollectionEntry } from 'astro:content'
-
+import BaseLayout from "./BaseLayout.astro";
+import PostDate from "../components/PostDate.astro";
+import PostTags from "../components/PostTags.astro";
+import { readingMinutes, postCategory } from "../utils/presentation";
+import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
+import { Image } from "astro:assets";
 interface Props {
-  post: CollectionEntry<'blog'>
+  post: CollectionEntry<"blog">;
+  headings: MarkdownHeading[];
 }
-
-const { post } = Astro.props
-const { title, date, tags, image } = post.data
+const { post, headings } = Astro.props;
+const { title, date, tags, description, image } = post.data;
+const toc = headings.filter(
+  (heading) => heading.depth === 2 || heading.depth === 3,
+);
 ---
 
-<BaseLayout title={title}>
-  <article class="max-w-3xl mx-auto px-4">
-    {image && <img src={image} alt={title} class="w-full h-[400px] object-cover rounded-xl shadow-lg mb-8" loading="eager" />}
-    <header class="mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-        {title}
-      </h1>
-      <div class="mb-6">
+<BaseLayout title={title} description={description}>
+  <article>
+    <header class="article-header">
+      <a class="back-link" href="/blog/">
+        <span aria-hidden="true">←</span> All articles
+      </a>
+      <div class="post-meta">
+        <span class="category-label">{postCategory(post)}</span>
         <PostDate date={date} />
+        <span>{readingMinutes(post)} min read</span>
       </div>
+      <h1>{title}</h1>
       {tags && <PostTags tags={tags} />}
     </header>
-    <div
-      class="prose prose-lg dark:prose-invert
-      prose-headings:text-gray-900 dark:prose-headings:text-gray-100
-      prose-p:text-gray-700 dark:prose-p:text-gray-300
-      prose-a:text-primary-600 dark:prose-a:text-primary-400
-      hover:prose-a:text-primary-500 dark:hover:prose-a:text-primary-300
-      prose-strong:text-gray-900 dark:prose-strong:text-gray-100
-      prose-code:text-gray-300 dark:prose-code:text-gray-400
-      prose-blockquote:text-gray-700 dark:prose-blockquote:text-gray-300
-      prose-span:text-gray-700 dark:prose-span:text-gray-300
-      prose-li:text-gray-700 dark:prose-li:text-gray-300
-      max-w-none"
-    >
-      <slot />
+    <div class="article-layout">
+      <div class="article-body">
+        {image && (
+          <Image
+            src={image}
+            alt={title}
+            width={800}
+            height={457}
+            loading="eager"
+          />
+        )}
+        <slot />
+        <div class="article-end">
+          <p>Thanks for stopping by the lab.</p>
+          <a class="text-link" href="/blog/">
+            Explore more articles <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+      {toc.length > 0 && (
+        <nav class="article-aside" aria-label="Table of contents">
+          <details id="article-toc">
+            <summary>On this page</summary>
+            <ul>
+              {toc.map((heading) => (
+                <li class:list={{ "toc-sub": heading.depth === 3 }}>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </nav>
+      )}
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  const toc = document.getElementById(
+    "article-toc",
+  ) as HTMLDetailsElement | null;
+  const desktop = window.matchMedia("(min-width: 901px)");
+  if (toc) {
+    toc.open = desktop.matches;
+    desktop.addEventListener("change", (event) => {
+      toc.open = event.matches;
+    });
+  }
+</script>

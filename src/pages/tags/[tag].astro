@@ -1,30 +1,34 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogPreview from '../../components/BlogPreview.astro';
-import { getCollection } from 'astro:content';
-import { getAllTags, getPostsByTag, sortPostsByDate } from '../../utils/posts';
-
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPreview from "../../components/BlogPreview.astro";
+import { getCollection } from "astro:content";
+import { getAllTags, getPostsByTag, sortPostsByDate } from "../../utils/posts";
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  const tags = getAllTags(posts);
-
-  return tags.map((tag) => {
-    const filteredPosts = getPostsByTag(posts, tag);
-    return {
-      params: { tag },
-      props: { posts: filteredPosts },
-    };
-  });
+  const posts = await getCollection("blog");
+  return getAllTags(posts).map((tag) => ({
+    params: { tag },
+    props: { posts: getPostsByTag(posts, tag) },
+  }));
 }
-
 const { tag } = Astro.params;
 const { posts } = Astro.props;
 const sortedPosts = sortPostsByDate(posts);
 ---
 
-<BaseLayout title={`Posts tagged with #${tag}`}>
-  <h1 class="text-4xl font-bold mb-8 text-gray-900 dark:text-white">Posts tagged with #{tag}</h1>
-  <section>
-    {sortedPosts.map((post) => <BlogPreview post={post} />)}
+<BaseLayout title={`Topic: ${tag}`}>
+  <header class="page-heading">
+    <a href="/tags/" class="back-link">
+      <span aria-hidden="true">←</span> All topics
+    </a>
+    <h1>{tag}</h1>
+    <p>
+      {sortedPosts.length} article{sortedPosts.length !== 1 ? "s" : ""} from the
+      notebook.
+    </p>
+  </header>
+  <section class="post-grid" aria-label={`Articles about ${tag}`}>
+    {sortedPosts.map((post) => (
+      <BlogPreview post={post} />
+    ))}
   </section>
 </BaseLayout>

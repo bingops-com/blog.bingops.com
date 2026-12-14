@@ -1,25 +1,36 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogPreview from '../../components/BlogPreview.astro';
-import Pagination from '../../components/Pagination.astro';
-import { getCollection } from 'astro:content';
-import { filterPublishedPosts, sortPostsByDate } from '../../utils/posts';
-
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPreview from "../../components/BlogPreview.astro";
+import Pagination from "../../components/Pagination.astro";
+import { getCollection } from "astro:content";
+import { filterPublishedPosts, sortPostsByDate } from "../../utils/posts";
 export async function getStaticPaths({ paginate }) {
-  const posts = await getCollection('blog');
-  const publishedPosts = filterPublishedPosts(posts);
-  const sortedPosts = sortPostsByDate(publishedPosts);
-
-  return paginate(sortedPosts, { pageSize: 10 });
+  const posts = await getCollection("blog");
+  return paginate(sortPostsByDate(filterPublishedPosts(posts)), {
+    pageSize: 10,
+  });
 }
-
 const { page } = Astro.props;
 ---
 
-<BaseLayout title="Blog Posts">
-  <h1 class="text-4xl font-bold mb-8  text-gray-900 dark:text-white">Blog Posts</h1>
-  <section>
-    {page.data.map((post) => <BlogPreview post={post} />)}
+<BaseLayout
+  title="Articles"
+  description="Experiments in cybersecurity, self-hosting, and DevOps. Browse all the notes from the BingOps lab."
+>
+  <header class="page-heading">
+    <h1>All the field notes.</h1>
+    <p>
+      What worked, what broke, and what I learned along the way. A collection of
+      experiments from the lab.
+    </p>
+  </header>
+  <div class="article-count">
+    {page.total} article{page.total !== 1 ? "s" : ""} in the notebook
+  </div>
+  <section class="post-grid" aria-label="Articles">
+    {page.data.map((post) => (
+      <BlogPreview post={post} />
+    ))}
   </section>
   <Pagination
     currentPage={page.currentPage}

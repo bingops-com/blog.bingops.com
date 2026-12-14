@@ -1,27 +1,178 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'
-import BlogPreview from '../components/BlogPreview.astro'
-import SocialLinks from '../components/SocialLinks.astro'
-import { getCollection } from 'astro:content'
-import { filterPosts } from '../utils/posts'
-import { siteConfig } from '../config'
-
-const posts = await getCollection('blog')
-
-// Configure homepage post filtering
-const homePagePosts = filterPosts(posts, {
-  ...siteConfig.homepage,
-})
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BlogPreview from "../components/BlogPreview.astro";
+import { getCollection } from "astro:content";
+import { filterPosts, getAllTags } from "../utils/posts";
+import { siteConfig } from "../config";
+const posts = await getCollection("blog");
+const homePagePosts = filterPosts(posts, siteConfig.homepage);
+const [latest, ...otherPosts] = homePagePosts;
+const tags = getAllTags(posts);
+const subjectTags = [
+  "cybersecurity",
+  "terraform",
+  "ansible",
+  "self-hosting",
+  "root-me",
+].filter((tag) => tags.includes(tag));
 ---
 
 <BaseLayout title={siteConfig.title}>
-  <div class="text-left mb-16 mt-20">
-    <h1 class="text-4xl font-bold mb-4 text-gray-900 dark:text-white">{siteConfig.slogan}</h1>
-    <p class="text-xl mb-8 text-gray-600 dark:text-gray-300">{siteConfig.description}</p>
-    <SocialLinks />
-  </div>
-
-  <section>
-    {homePagePosts.map((post) => <BlogPreview post={post} />)}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="intro-label">
+        <span class="small-line" aria-hidden="true"></span>The personal blog of
+        Bingops
+      </p>
+      <h1 id="hero-title">
+        Notes from
+        <br />
+        the lab.
+      </h1>
+      <p class="hero-description">
+        Cybersecurity, self-hosting &amp; DevOps.
+        <br />
+        Experiments, walkthroughs, and lessons from the things I build.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#latest">
+          Explore the articles{" "}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14m-6-6 6 6 6-6" />
+          </svg>
+        </a>
+        {siteConfig.social.github && (
+          <a
+            class="text-link"
+            href={siteConfig.social.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Find me on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="lab-visual" aria-hidden="true">
+      <div class="lab-grid"></div>
+      <span class="visual-caption">A little curiosity goes a long way.</span>
+      <svg class="lab-connectors" viewBox="0 0 440 360" fill="none">
+        <path
+          d="M103 101H220V180m112-48H260v48m-40 0v97H115m105-97v97h121"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-dasharray="4 5"
+        />
+        <circle
+          cx="220"
+          cy="180"
+          r="77"
+          stroke="currentColor"
+          stroke-opacity=".15"
+        />
+        <circle
+          cx="220"
+          cy="180"
+          r="105"
+          stroke="currentColor"
+          stroke-opacity=".08"
+        />
+      </svg>
+      <div class="penguin-orbit">
+        <img src="/favicon.png" width="128" height="128" alt="" />
+      </div>
+      <span class="lab-node node-security">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" />
+          <path d="m8.5 11.5 2.5 2.5 4.5-4.5" />
+        </svg>
+        Cybersecurity
+      </span>
+      <span class="lab-node node-code">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18" />
+        </svg>
+        DevOps
+      </span>
+      <span class="lab-node node-server">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <rect x="3" y="3" width="18" height="7" rx="2" />
+          <rect x="3" y="14" width="18" height="7" rx="2" />
+          <path d="M7 6.5h.01M7 17.5h.01M15 6.5h3M15 17.5h3" />
+        </svg>
+        Self-hosting
+      </span>
+      <span class="lab-note">Always learning.</span>
+    </div>
   </section>
+  <section id="latest" class="latest-section" aria-labelledby="latest-title">
+    <div class="section-heading">
+      <div>
+        <p class="section-description">Ideas tested. Lessons documented.</p>
+        <h2 id="latest-title">From the workbench</h2>
+      </div>
+      <a class="text-link" href="/blog/">
+        All articles <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    {latest ? (
+      <BlogPreview post={latest} featured />
+    ) : (
+      <p class="empty-state">
+        The next experiment is still on the workbench. Check back soon.
+      </p>
+    )}
+    {otherPosts.length > 0 && (
+      <div class="post-grid">
+        {otherPosts.map((post) => (
+          <BlogPreview post={post} />
+        ))}
+      </div>
+    )}
+  </section>
+  {subjectTags.length > 0 && (
+    <section class="topics-strip" aria-labelledby="topics-title">
+      <div>
+        <h2 id="topics-title">Follow your curiosity.</h2>
+        <p>Pick a topic and see where it takes you.</p>
+      </div>
+      <div class="topic-links">
+        {subjectTags.map((tag) => (
+          <a href={`/tags/${encodeURIComponent(tag)}/`}>
+            {tag}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>
