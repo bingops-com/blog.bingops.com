@@ -530,6 +530,7 @@ main:focus {
 .latest-section .post-grid {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   justify-content: center;
 }
 .latest-section .post-grid .post-card {
