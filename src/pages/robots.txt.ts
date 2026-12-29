@@ -4,6 +4,7 @@ const getRobotsTxt = (sitemapURL: URL) => `
 User-agent: *
 Allow: /
 Allow: /blog/
+Allow: /articles/
 Allow: /tags/
 Allow: /archives/
 

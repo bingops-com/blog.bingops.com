@@ -4,7 +4,7 @@ import Search from "./Search.astro";
 import { siteConfig } from "../config";
 const navItems = [
   { href: "/", text: "Home" },
-  { href: "/blog/", text: "Articles" },
+  { href: "/articles/", text: "Articles" },
   { href: "/tags/", text: "Topics" },
   { href: "/archive/", text: "Archive" },
 ];
@@ -25,7 +25,7 @@ const path = Astro.url.pathname;
           <a
             href={href}
             aria-current={
-              (href === "/" ? path === "/" : path.startsWith(href))
+              (href === "/" ? path === "/" : (path.startsWith(href) || (href === "/articles/" && path.startsWith("/blog/"))))
                 ? "page"
                 : undefined
             }
