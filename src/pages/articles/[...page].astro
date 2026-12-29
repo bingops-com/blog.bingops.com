@@ -72,6 +72,13 @@ const { page } = Astro.props;
     padding-top: 20px;
     flex-wrap: wrap;
   }
+  @media (min-width: 701px) {
+    .article-grid :global(.post-card:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+      width: calc((100% - 28px) / 2);
+      justify-self: center;
+    }
+  }
   @media (max-width: 700px) {
     .article-grid {
       grid-template-columns: minmax(0, 1fr);
