@@ -5,7 +5,7 @@ date: 2024-01-22
 tags: ["cybersecurity", "bug-bounty", "ssrf", "aws"]
 ---
 
-![Bug Bounty SSRF article illustration](images/bugbounty-ssrf1.png)
+![Bug Bounty SSRF article illustration](images/bugbounty-ssrf-cover.webp)
 
 ## The Discovery Journey
 It began with a routine scan, where I focused on subdomain and file enumeration. My aim was to understand the structure and potential weak points of “redacted.com” digital architecture. During this process, a glaring vulnerability caught my attention.
