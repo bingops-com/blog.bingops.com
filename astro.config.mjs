@@ -7,7 +7,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: siteConfig.site,
-  integrations: [tailwind(), sitemap()],
+  integrations: [tailwind(), sitemap({ filter: (page) => !/\/blog\/(?:[0-9]+\/)?$/.test(new URL(page).pathname) })],
   markdown: {
     rehypePlugins: [
       [rehypePrettyCode, {

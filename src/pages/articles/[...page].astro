@@ -1,0 +1,85 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogPreview from "../../components/BlogPreview.astro";
+import Pagination from "../../components/Pagination.astro";
+import { getCollection } from "astro:content";
+import { filterPublishedPosts, sortPostsByDate } from "../../utils/posts";
+export async function getStaticPaths({ paginate }) {
+  const posts = await getCollection("blog");
+  return paginate(sortPostsByDate(filterPublishedPosts(posts)), {
+    pageSize: 10,
+  });
+}
+const { page } = Astro.props;
+---
+
+<BaseLayout
+  title="Articles"
+  description="Experiments in cybersecurity, self-hosting, and DevOps. Browse all the notes from the BingOps lab."
+>
+  <header class="page-heading">
+    <h1>All the field notes.</h1>
+    <p>
+      What worked, what broke, and what I learned along the way. A collection of
+      experiments from the lab.
+    </p>
+  </header>
+  <div class="article-count">
+    {page.total} article{page.total !== 1 ? "s" : ""} in the notebook
+  </div>
+  <section class="article-grid" aria-label="Articles">
+    {page.data.map((post) => (
+      <BlogPreview post={post} archive />
+    ))}
+  </section>
+  <Pagination
+    currentPage={page.currentPage}
+    totalPages={page.lastPage}
+    baseUrl="/articles/"
+  />
+</BaseLayout>
+
+<style>
+  .article-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 28px;
+    margin-top: 28px;
+    align-items: stretch;
+  }
+  .article-grid :global(.post-card) {
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .article-grid :global(.post-image) {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+  .article-grid :global(.post-content) {
+    padding: 24px;
+  }
+  .article-grid :global(.post-meta) {
+    margin-bottom: 10px;
+  }
+  .article-grid :global(.post-card h2) {
+    font-size: clamp(20px, 2vw, 26px);
+    text-wrap: pretty;
+  }
+  .article-grid :global(.post-description) {
+    margin-top: 10px;
+  }
+  .article-grid :global(.post-bottom) {
+    padding-top: 20px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 700px) {
+    .article-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .article-grid :global(.post-content) {
+      padding: 20px;
+    }
+  }
+</style>

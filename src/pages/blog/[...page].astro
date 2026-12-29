@@ -1,7 +1,4 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import BlogPreview from "../../components/BlogPreview.astro";
-import Pagination from "../../components/Pagination.astro";
 import { getCollection } from "astro:content";
 import { filterPublishedPosts, sortPostsByDate } from "../../utils/posts";
 export async function getStaticPaths({ paginate }) {
@@ -11,30 +8,5 @@ export async function getStaticPaths({ paginate }) {
   });
 }
 const { page } = Astro.props;
+return Astro.redirect(page.currentPage === 1 ? "/articles/" : `/articles/${page.currentPage}/`, 301);
 ---
-
-<BaseLayout
-  title="Articles"
-  description="Experiments in cybersecurity, self-hosting, and DevOps. Browse all the notes from the BingOps lab."
->
-  <header class="page-heading">
-    <h1>All the field notes.</h1>
-    <p>
-      What worked, what broke, and what I learned along the way. A collection of
-      experiments from the lab.
-    </p>
-  </header>
-  <div class="article-count">
-    {page.total} article{page.total !== 1 ? "s" : ""} in the notebook
-  </div>
-  <section class="post-grid" aria-label="Articles">
-    {page.data.map((post) => (
-      <BlogPreview post={post} />
-    ))}
-  </section>
-  <Pagination
-    currentPage={page.currentPage}
-    totalPages={page.lastPage}
-    baseUrl="/blog/"
-  />
-</BaseLayout>

@@ -7,10 +7,14 @@ import { postImage, readingMinutes, postCategory } from "../utils/presentation";
 interface Props {
   post: CollectionEntry<"blog">;
   featured?: boolean;
+  archive?: boolean;
 }
-const { post, featured = false } = Astro.props;
+const { post, featured = false, archive = false } = Astro.props;
 const { title, description, date, tags } = post.data;
 const image = postImage(post);
+// The archive displays wide covers; pick responsive widths without upscaling locally sourced originals.
+const archiveWidth = image && typeof image !== "string" ? Math.min(image.width, 1200) : 1200;
+const archiveWidths = [...new Set([400, 800, archiveWidth].filter((width) => width <= archiveWidth))];
 const category = postCategory(post);
 const url = `/blog/${post.slug}/`;
 ---
@@ -24,16 +28,19 @@ const url = `/blog/${post.slug}/`;
       <Image
         src={image}
         alt=""
-        width={800}
-        height={457}
+        width={archive ? archiveWidth : 800}
+        height={archive ? Math.round(archiveWidth * 9 / 16) : 457}
+        quality={archive ? 86 : undefined}
         loading={featured ? "eager" : "lazy"}
         decoding="async"
         sizes={
-          featured
+          archive
+            ? "(max-width: 700px) calc(100vw - 46px), (max-width: 1168px) calc((100vw - 96px) / 2), 536px"
+            : featured
             ? "(max-width: 700px) 100vw, 580px"
             : "(max-width: 700px) 100vw, 390px"
         }
-        widths={[400, 800]}
+        widths={archive ? archiveWidths : [400, 800]}
       />
       {featured && <span class="image-label">Latest from the lab</span>}
     </a>
