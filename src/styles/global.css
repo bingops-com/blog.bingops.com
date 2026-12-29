@@ -526,6 +526,15 @@ main:focus {
   gap: 28px;
   margin-top: 28px;
 }
+/* Keep the featured post separate and centre an incomplete final homepage row. */
+.latest-section .post-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.latest-section .post-grid .post-card {
+  flex: 0 1 calc((100% - 28px) / 2);
+}
 .topics-strip {
   display: flex;
   align-items: center;
@@ -1052,6 +1061,15 @@ main:focus {
   .post-grid .post-tags a {
     font-size: 10px;
   }
+  .latest-section .post-grid .post-card {
+    display: flex;
+    flex: 0 1 calc((100% - 56px) / 3);
+  }
+  .latest-section .post-grid .post-image {
+    height: auto;
+    aspect-ratio: 16/9;
+    min-height: 0;
+  }
 }
 @media (max-width: 900px) {
   .header-inner {
@@ -1251,6 +1269,9 @@ main:focus {
     grid-template-columns: 1fr;
     gap: 22px;
     margin-top: 22px;
+  }
+  .latest-section .post-grid .post-card {
+    flex-basis: 100%;
   }
   .post-content {
     padding: 22px;
